@@ -1,0 +1,58 @@
+[
+    {
+      "name": "greeting",
+      "keywords": ["hello", "hi", "hey", "good morning", "good evening"],
+      "priority": 1
+    },
+    {
+      "name": "oil_change",
+      "keywords": ["oil", "oil change", "oil filter", "oil light"],
+      "priority": 5
+    },
+    {
+      "name": "brake_issue",
+      "keywords": ["brake", "brakes", "squeak", "grinding", "brake pad", "brake light"],
+      "priority": 6
+    },
+    {
+      "name": "battery_issue",
+      "keywords": ["battery", "dead battery", "jump start", "wont start", "clicking"],
+      "priority": 6
+    },
+    {
+      "name": "tire_issue",
+      "keywords": ["tire", "tires", "flat tire", "tire pressure", "puncture", "tread"],
+      "priority": 5
+    },
+    {
+      "name": "overheating",
+      "keywords": ["overheat", "overheating", "coolant", "radiator", "steam", "temperature gauge"],
+      "priority": 7
+    },
+    {
+      "name": "engine_light",
+      "keywords": ["engine light", "check engine", "warning light", "dashboard light"],
+      "priority": 6
+    },
+    {
+      "name": "service_schedule",
+      "keywords": ["service", "maintenance", "schedule", "inspection", "checkup"],
+      "priority": 4
+    },
+    {
+      "name": "reset_conversation",
+      "keywords": ["reset", "start over", "restart", "clear"],
+      "priority": 10
+    },
+    {
+      "name": "export_help",
+      "keywords": ["export", "save", "download", "summary"],
+      "priority": 3
+    },
+    {
+      "name": "unknown",
+      "keywords": [],
+      "priority": 0
+    }
+  ]
+  
