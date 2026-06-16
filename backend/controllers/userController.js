@@ -15,6 +15,18 @@ const getUsers = (req, res) => {
   });
 };
 
+const signup = (req, res) => {
+  console.log("Signup logic will go here");
+  res.status(200).json({ message: "Signup route" });
+};
+
+const signin = (req, res) => {
+  console.log("Signin logic will go here");
+  res.status(200).json({ message: "Signin route" });
+};
+
 module.exports = {
   getUsers,
+  signup,
+  signin,
 };
