@@ -25,8 +25,14 @@ const signin = (req, res) => {
   res.status(200).json({ message: "Signin route" });
 };
 
+const signout = (req, res) => {
+  console.log("Signout logic will go here");
+  res.status(200).json({ message: "Signout route" });
+};
+
 module.exports = {
   getUsers,
   signup,
   signin,
+  signout,
 };
