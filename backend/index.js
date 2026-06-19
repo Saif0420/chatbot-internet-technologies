@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const app = express();
 const userRoutes = require("./routes/userRoutes");
 const chatRoutes = require("./routes/chatRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
 
 app.use(express.json());
 
@@ -22,6 +23,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/users", userRoutes);
 app.use("/api/chats", chatRoutes);
+app.use("/api/settings", settingsRoutes);
 const PORT = 5000;
 
 app.listen(PORT, () => {
