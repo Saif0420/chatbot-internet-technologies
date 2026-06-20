@@ -50,6 +50,31 @@
     "priority": 3
   },
   {
+    "name": "car_health_check",
+    "keywords": ["car health", "vehicle health", "overall health", "health check", "check my car", "car condition"],
+    "priority": 5
+  },
+  {
+    "name": "oil_health",
+    "keywords": ["oil health", "oil level", "oil condition", "engine oil health", "low oil level"],
+    "priority": 6
+  },
+  {
+    "name": "battery_health",
+    "keywords": ["battery health", "battery condition", "battery level", "weak battery", "battery status"],
+    "priority": 6
+  },
+  {
+    "name": "tire_health",
+    "keywords": ["tire health", "tyre health", "tire condition", "tyre condition", "tire status", "tread health"],
+    "priority": 6
+  },
+  {
+    "name": "brake_health",
+    "keywords": ["brake health", "brake condition", "brake status", "brake check", "brake inspection"],
+    "priority": 6
+  },
+  {
     "name": "unknown",
     "keywords": [],
     "priority": 0
