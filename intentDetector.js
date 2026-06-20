@@ -8,7 +8,7 @@ function detectIntent(message) {
     return { intent: "unknown", score: 0, matchedKeywords: [] };
   }
 
-  const lower = message.toLowerCase();
+  const lower = message.toLowerCase().trim();
 
   let bestIntent = "unknown";
   let bestScore = 0;
