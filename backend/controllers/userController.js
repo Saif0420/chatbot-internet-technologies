@@ -1,3 +1,7 @@
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+
 const getUsers = (req, res) => {
   res.status(200).json({
     success: true,
@@ -5,29 +9,81 @@ const getUsers = (req, res) => {
     data: [
       {
         id: 1,
-        name: "Muhammad Saif",
+        email: "saif@example.com",
       },
       {
         id: 2,
-        name: "Umair Ali",
+        email: "umair@example.com",
       },
     ],
   });
 };
 
-const signup = (req, res) => {
-  console.log("Signup logic will go here");
-  res.status(200).json({ message: "Signup route" });
+const signup = async (req, res) => {
+console.log("Here")
+ const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ success: false, message: "Email and password are required" });
+  }
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    return res.status(409).json({ success: false, message: "Email already in use" });
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
+
+  const newUser = await User.create({ email, password: hashedPassword });
+
+  const token = jwt.sign(
+    { id: newUser._id, email: newUser.email },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+  );
+
+  res.status(201).json({
+    success: true,
+    message: "User created successfully",
+    data: { id: newUser._id, email: newUser.email, preferences: newUser.preferences },
+    token,
+  });
 };
 
-const signin = (req, res) => {
-  console.log("Signin logic will go here");
-  res.status(200).json({ message: "Signin route" });
+const signin = async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ success: false, message: "Email and password are required" });
+  }
+
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res.status(401).json({ success: false, message: "Invalid email or password" });
+  }
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    return res.status(401).json({ success: false, message: "Invalid email or password" });
+  }
+
+  const token = jwt.sign(
+    { id: user._id, email: user.email },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Signed in successfully",
+    data: { id: user._id, email: user.email, preferences: user.preferences },
+    token,
+  });
 };
 
 const signout = (req, res) => {
-  console.log("Signout logic will go here");
-  res.status(200).json({ message: "Signout route" });
+  res.status(200).json({ success: true, message: "Signed out successfully" });
 };
 
 module.exports = {
