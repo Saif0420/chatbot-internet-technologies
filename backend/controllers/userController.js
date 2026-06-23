@@ -114,10 +114,68 @@ const signout = (req, res) => {
   res.status(200).json({ success: true, message: "Signed out successfully" });
 };
 
+const getPreferences = async (req, res) => {
+  const user = await User.findById(req.user.id).select("preferences");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Preferences fetched successfully",
+    data: user.preferences,
+  });
+};
+
+const updatePreferences = async (req, res) => {
+  let { preferences } = req.body;
+
+  if (typeof preferences === "string") {
+    try {
+      preferences = JSON.parse(preferences);
+    } catch (err) {
+      return res.status(400).json({ success: false, message: "Preferences must be a valid JSON object" });
+    }
+  }
+
+  if (!preferences || typeof preferences !== "object" || Array.isArray(preferences)) {
+    return res.status(400).json({ success: false, message: "Preferences must be an object" });
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { preferences },
+    { new: true }
+  ).select("-password");
+
+  res.status(200).json({
+    success: true,
+    message: "Preferences updated successfully",
+    data: user.preferences,
+  });
+};
+
+const resetPreferences = async (req, res) => {
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { preferences: {} },
+    { new: true }
+  ).select("-password");
+
+  res.status(200).json({
+    success: true,
+    message: "Preferences reset successfully",
+    data: user.preferences,
+  });
+};
+
 module.exports = {
   getUsers,
   getMe,
   signup,
   signin,
   signout,
+  getPreferences,
+  updatePreferences,
+  resetPreferences,
 };
