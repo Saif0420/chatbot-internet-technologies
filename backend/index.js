@@ -1,8 +1,12 @@
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
+const http = require("http");
 
 const app = express();
+const server = http.createServer(app);
+const setupSocket = require("./sockets/socketHandler");
+setupSocket(server);
 const userRoutes = require("./routes/userRoutes");
 const chatRoutes = require("./routes/chatRoutes");
 const settingsRoutes = require("./routes/settingsRoutes");
@@ -28,6 +32,6 @@ app.use("/api/chats", chatRoutes);
 app.use("/api/settings", settingsRoutes);
 const PORT = 5000;
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });

@@ -1,0 +1,45 @@
+const { Server } = require("socket.io");
+const Chat = require("../models/Chat");
+
+const setupSocket = (server) => {
+  const io = new Server(server, {
+    cors: {
+      origin: "*",
+      methods: ["GET", "POST"]
+    }
+  });
+
+  io.on("connection", (socket) => {
+    socket.on("join_session", (sessionId) => {
+      socket.join(sessionId);
+    });
+
+    socket.on("send_message", async (data) => {
+      const { userId, sessionId, content } = data;
+
+      try {
+        let chat = await Chat.findOne({ sessionId });
+        if (!chat) {
+          chat = new Chat({ userId, sessionId, messages: [] });
+        }
+
+        chat.messages.push({ role: "user", content });
+        await chat.save();
+
+        io.to(sessionId).emit("receive_message", { role: "user", content });
+
+        const mockResponse = "This is a mock response from the bot";
+        chat.messages.push({ role: "bot", content: mockResponse });
+        await chat.save();
+
+        setTimeout(() => {
+          io.to(sessionId).emit("receive_message", { role: "bot", content: mockResponse });
+        }, 1000);
+      } catch (error) {
+        console.error(error);
+      }
+    });
+  });
+};
+
+module.exports = setupSocket;
