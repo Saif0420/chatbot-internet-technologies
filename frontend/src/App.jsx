@@ -4,11 +4,21 @@ import ControlBar from './components/ControlBar.jsx'
 import ChatWindow from './components/ChatWindow.jsx'
 import MessageInput from './components/MessageInput.jsx'
 
+const sessionId = 'demo-session'
+const userID = '5f50c31e938927001712a52d'
+
+const INITIAL_MESSAGES = [
+  {
+    id:1,
+    role: 'bot',
+    text: 'Hey there! How may I help you today?',
+    timestamp: new Data(),
+  }
+]
+
 export default function App() {
-  const [messages, setMessages] = useState([])
+  const [messages, setMessages] = useState(INITIAL_MESSAGES)
   const [isTyping, setIsTyping] = useState(false)
-  const sessionId = "demo-session"
-  const userId = "5f50c31e938927001712a52d"
 
   useEffect(() => {
     socket.emit("join_session", sessionId)
@@ -30,12 +40,21 @@ export default function App() {
 
   const handleSend = (text) => {
     if (!text.trim()) return
+
+    const userMessage = {
+      id: Date.now(),
+      role: 'user',
+      text: text.trim(),
+      timestamp: new Date(),
+    } 
+
+    setMessages((prev) => [...prev, userMessage])
     setIsTyping(true)
     socket.emit("send_message", { userId, sessionId, content: text.trim() })
   }
 
   const handleClear = () => {
-    setMessages([])
+    setMessages(INITIAL_MESSAGES)
     setIsTyping(false)
   }
 
