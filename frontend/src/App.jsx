@@ -8,7 +8,7 @@ export default function App() {
   const [messages, setMessages] = useState([])
   const [isTyping, setIsTyping] = useState(false)
   const sessionId = "demo-session"
-  const userId = "demo-user"
+  const userId = "5f50c31e938927001712a52d"
 
   useEffect(() => {
     socket.emit("join_session", sessionId)
