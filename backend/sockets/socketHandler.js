@@ -1,5 +1,6 @@
 const { Server } = require("socket.io");
 const Chat = require("../models/Chat");
+const { detectIntent } = require("../../ai-logic/intentDetector");
 
 const setupSocket = (server) => {
   const io = new Server(server, {
@@ -16,6 +17,7 @@ const setupSocket = (server) => {
 
     socket.on("send_message", async (data) => {
       const { userId, sessionId, content } = data;
+      console.log("Message received from frontend:", content);
 
       try {
         let chat = await Chat.findOne({ sessionId });
@@ -26,9 +28,13 @@ const setupSocket = (server) => {
         chat.messages.push({ role: "user", content });
         await chat.save();
 
-        io.to(sessionId).emit("receive_message", { role: "user", content });
+       
 
-        const mockResponse = "This is a mock response from the bot";
+
+        const detectionResult = detectIntent(content);
+        const detectedIntent = detectionResult.intent;
+
+        const mockResponse = `I detected your intent as: '${detectedIntent}'. (A proper response will be added by the team later!)`;
         chat.messages.push({ role: "bot", content: mockResponse });
         await chat.save();
 
