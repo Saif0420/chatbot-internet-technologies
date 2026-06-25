@@ -5,14 +5,14 @@ import ChatWindow from './components/ChatWindow.jsx'
 import MessageInput from './components/MessageInput.jsx'
 
 const sessionId = 'demo-session'
-const userID = '5f50c31e938927001712a52d'
+const userId = '5f50c31e938927001712a52d'
 
 const INITIAL_MESSAGES = [
   {
     id:1,
     role: 'bot',
     text: 'Hey there! How may I help you today?',
-    timestamp: new Data(),
+    timestamp: new Date(),
   }
 ]
 
