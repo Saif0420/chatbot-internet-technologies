@@ -18,14 +18,10 @@ deploy:
         git pull origin main &&
         cd backend &&
         npm install &&
-        pkill -f 'node index.js' || true &&
-        nohup npm run dev > backend.log 2>&1 < /dev/null &
-        disown &&
+        pm2 restart backend || pm2 start index.js --name backend &&
         cd ../frontend &&
         npm install &&
-        pkill -f 'vite' || true &&
-        nohup npm run dev > frontend.log 2>&1 < /dev/null &
-        disown
+        pm2 restart frontend || pm2 start npm --name frontend -- run dev
       "
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
