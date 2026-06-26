@@ -169,6 +169,90 @@ const resetPreferences = async (req, res) => {
   });
 };
 
+const getProfile = async (req, res) => {
+  const user = await User.findById(req.user.id).select("-password");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Profile fetched successfully",
+    data: user,
+  });
+};
+
+const updateEmail = async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ success: false, message: "Email and password are required" });
+  }
+
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ success: false, message: "Invalid email format" });
+  }
+
+  const user = await User.findById(req.user.id).select("+password");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    return res.status(401).json({ success: false, message: "Incorrect password" });
+  }
+
+  const emailInUse = await User.findOne({ email });
+  if (emailInUse) {
+    return res.status(409).json({ success: false, message: "Email already in use" });
+  }
+
+  user.email = email;
+  await user.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Email updated successfully",
+    data: { id: user._id, email: user.email },
+  });
+};
+
+const updatePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ success: false, message: "Current and new password are required" });
+  }
+
+  if (!isStrongPassword(newPassword)) {
+    return res.status(400).json({ success: false, message: "Password must be at least 8 characters and contain at least one number" });
+  }
+
+  if (currentPassword === newPassword) {
+    return res.status(400).json({ success: false, message: "New password must be different from current password" });
+  }
+
+  const user = await User.findById(req.user.id).select("+password");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  if (!isMatch) {
+    return res.status(401).json({ success: false, message: "Incorrect current password" });
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  user.password = await bcrypt.hash(newPassword, salt);
+  await user.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Password updated successfully",
+  });
+};
+
 module.exports = {
   getUsers,
   getMe,
@@ -178,4 +262,7 @@ module.exports = {
   getPreferences,
   updatePreferences,
   resetPreferences,
+  getProfile,
+  updateEmail,
+  updatePassword,
 };

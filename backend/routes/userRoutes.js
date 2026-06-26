@@ -3,7 +3,7 @@ const router = express.Router();
 const protect = require("../middleware/auth");
 
 
-const { getUsers, getMe, signup, signin, signout, getPreferences, updatePreferences, resetPreferences } = require("../controllers/userController");
+const { getUsers, getMe, signup, signin, signout, getPreferences, updatePreferences, resetPreferences, getProfile, updateEmail, updatePassword } = require("../controllers/userController");
 
 
 router.get("/", getUsers);
@@ -14,6 +14,9 @@ router.post("/signout", signout);
 router.get("/preferences", protect, getPreferences);
 router.put("/preferences", protect, updatePreferences);
 router.delete("/preferences", protect, resetPreferences);
+router.get("/profile", protect, getProfile);
+router.put("/profile/email", protect, updateEmail);
+router.put("/profile/password", protect, updatePassword);
 
 
 module.exports = router;
