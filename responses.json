@@ -74,6 +74,16 @@
       "followUpQuestion": "Do you notice noise, vibration, or longer braking distance?",
       "urgency": "high"
     },
+    "thanks": {
+     "reply": "You are welcome. I can still help with another car issue if needed.",
+     "followUpQuestion": "Do you want to check anything else like oil, brakes, tires, battery, or service?",
+     "urgency": "low"
+    },
+    "goodbye": {
+     "reply": "Okay, take care and drive safely.",
+     "followUpQuestion": "You can restart the chat anytime if you need more help.",
+     "urgency": "low"
+    },
     "unknown": {
       "reply": "Sorry, I did not understand that clearly.",
       "followUpQuestion": "Can you rephrase it using words like brakes, oil, battery, tires, overheating, or service?",
