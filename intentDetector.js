@@ -1,6 +1,6 @@
 // intentDetector.js - matches user messages to intents using keywords
 
-const intents = require("./data/intents.json");
+const intents = require("./intents.json");
 
 function detectIntent(message) {
   // handling empty or missing input
