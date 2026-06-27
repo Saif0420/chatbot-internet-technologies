@@ -1,0 +1,123 @@
+{
+    "greeting": [
+      "What car problem do you want help with today?",
+      "Do you want to check brakes, oil, tires, battery, overheating, or service schedule?"
+    ],
+    "car_health_check": [
+      "Do you want to start with oil, tires, brakes, battery, or warning lights?",
+      "What is the current mileage of the car?",
+      "When was the last full service?",
+      "Are there any warning lights on the dashboard?",
+      "Do you notice any noise, smell, leak, or starting problem?",
+      "Is the car used mostly for short trips, long trips, or city driving?",
+      "Do you want a quick checklist or a more detailed check?"
+    ],
+    "oil_change": [
+      "What is the current mileage of the car?",
+      "Do you know when the oil was last changed?",
+      "Is the oil warning light on?",
+      "Does the oil look very dark or dirty?",
+      "Have you noticed oil leaking under the car?",
+      "Do you know what oil type your car uses?",
+      "Do you mostly drive short city trips or longer highway trips?"
+    ],
+    "oil_health": [
+      "Is the oil level low on the dipstick?",
+      "Does the oil look very dark or thick?",
+      "Do you see any oil warning light?",
+      "When was the last oil change?",
+      "Have you noticed oil smell or smoke from the engine area?",
+      "Is there any oil leak under the parked car?"
+    ],
+    "brake_issue": [
+      "Is the brake sound squeaking, grinding, or clicking?",
+      "Does the sound happen only when you press the brake pedal?",
+      "Do you feel vibration in the brake pedal?",
+      "Is the brake warning light on?",
+      "Does the car take longer than usual to stop?",
+      "Does the car pull to one side when braking?",
+      "When were the brake pads last checked or replaced?"
+    ],
+    "brake_health": [
+      "Do you notice noise when braking?",
+      "Do you feel vibration in the brake pedal or steering wheel?",
+      "Does the brake pedal feel soft or too hard?",
+      "Is the brake warning light on?",
+      "Does the car stop normally?",
+      "When were the brakes last inspected?"
+    ],
+    "battery_issue": [
+      "Does the car make a clicking sound when you try to start it?",
+      "Are the dashboard lights weak or flickering?",
+      "How old is the battery, if you know?",
+      "Does the car start after a jump start?",
+      "Does the problem happen more in cold weather?",
+      "Are the battery terminals dirty or loose?",
+      "Was the car parked for a long time without being driven?"
+    ],
+    "battery_health": [
+      "Does the car start slower than usual?",
+      "Are the headlights or dashboard lights dim?",
+      "How old is the battery?",
+      "Have you needed a jump start recently?",
+      "Does the battery warning light appear?",
+      "Do you drive the car regularly or only sometimes?"
+    ],
+    "tire_issue": [
+      "Is the problem low pressure, a flat tire, or visible damage?",
+      "Do you see a nail, crack, or cut in the tire?",
+      "Is the tire pressure warning light on?",
+      "Does the car pull to one side while driving?",
+      "Is the tire tread worn unevenly?",
+      "When was the tire pressure last checked?",
+      "Do you have a spare tire or repair kit available?"
+    ],
+    "tire_health": [
+      "Do the tires look worn or uneven?",
+      "Is the tire pressure warning light on?",
+      "Do you know the current tire pressure?",
+      "Do you see cracks, cuts, or bubbles on the tire sidewall?",
+      "Does the car shake at higher speed?",
+      "When were the tires last changed or rotated?"
+    ],
+    "overheating": [
+      "Is the temperature gauge higher than normal?",
+      "Do you see steam from the engine area?",
+      "Is the coolant level low?",
+      "Do you see coolant leaking under the car?",
+      "Does overheating happen in traffic, on the highway, or all the time?",
+      "Is the radiator fan running when the engine is hot?",
+      "Did the overheating start suddenly or slowly over time?"
+    ],
+    "engine_light": [
+      "Is the engine light blinking or staying on continuously?",
+      "Did the light appear suddenly while driving?",
+      "Do you notice power loss, shaking, or unusual sounds?",
+      "Have you recently refueled the car?",
+      "Is the fuel cap properly closed?",
+      "Has the car been scanned for error codes?",
+      "Are there any other warning lights on the dashboard?"
+    ],
+    "service_schedule": [
+      "What is the current mileage of the car?",
+      "When was the last service?",
+      "How old is the car?",
+      "Do you mostly drive short trips, long trips, or mixed routes?",
+      "Are there any warning lights right now?",
+      "Do you know when the oil, brakes, and tires were last checked?",
+      "Do you want a basic maintenance checklist?"
+    ],
+    "reset_conversation": [
+      "What car problem do you want to discuss first?",
+      "Do you want to start with oil, brakes, tires, battery, overheating, or service?"
+    ],
+    "export_help": [
+      "Do you want to continue with a car maintenance question?",
+      "Should we continue with the current issue or start a new topic?"
+    ],
+    "unknown": [
+      "Can you rephrase the issue using words like brakes, oil, battery, tires, overheating, engine light, or service?",
+      "Which part of the car is causing the problem?",
+      "Is it a noise, warning light, leak, smell, or starting problem?"
+    ]
+  }

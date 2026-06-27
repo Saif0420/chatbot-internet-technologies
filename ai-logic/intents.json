@@ -75,6 +75,17 @@
     "priority": 6
   },
   {
+    "name": "thanks",
+    "keywords": ["thanks", "thank you", "thx", "okay thanks"],
+    "priority": 2
+  },
+  {
+    "name": "goodbye",
+    "keywords": ["bye", "goodbye", "see you", "exit"],
+    "priority": 2
+  }, 
+
+  {
     "name": "unknown",
     "keywords": [],
     "priority": 0
