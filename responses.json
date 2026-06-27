@@ -1,0 +1,82 @@
+{
+    "greeting": {
+      "reply": "Hi, I can help you with basic car maintenance questions.",
+      "followUpQuestion": "What problem are you having with your car?",
+      "urgency": "low"
+    },
+    "oil_change": {
+      "reply": "Oil changes are important because old oil can make the engine wear faster.",
+      "followUpQuestion": "Do you know when the oil was last changed?",
+      "urgency": "medium"
+    },
+    "brake_issue": {
+      "reply": "Brake problems can be serious, especially if there is grinding, vibration, or weak braking.",
+      "followUpQuestion": "Is the brake sound squeaking, grinding, or clicking?",
+      "urgency": "high"
+    },
+    "battery_issue": {
+      "reply": "Battery problems often happen when the car starts slowly or does not start at all.",
+      "followUpQuestion": "Does the car make a clicking sound when you try to start it?",
+      "urgency": "medium"
+    },
+    "tire_issue": {
+      "reply": "Tire problems can affect driving safety, fuel usage, and braking distance.",
+      "followUpQuestion": "Is the issue low pressure, a flat tire, or visible tire damage?",
+      "urgency": "medium"
+    },
+    "overheating": {
+      "reply": "Overheating can damage the engine. If the temperature is very high, it is safer to stop driving and let the engine cool down.",
+      "followUpQuestion": "Do you see steam, a coolant leak, or a high temperature warning?",
+      "urgency": "high"
+    },
+    "engine_light": {
+      "reply": "A check engine light can have many causes, from a small sensor issue to a serious engine problem.",
+      "followUpQuestion": "Is the engine light blinking or staying on all the time?",
+      "urgency": "medium"
+    },
+    "service_schedule": {
+      "reply": "A service schedule usually depends on the car age, mileage, and the last maintenance date.",
+      "followUpQuestion": "What is the current mileage of the car?",
+      "urgency": "low"
+    },
+    "reset_conversation": {
+      "reply": "Okay, we can start again.",
+      "followUpQuestion": "What car problem do you want to discuss?",
+      "urgency": "low"
+    },
+    "export_help": {
+      "reply": "You can export the current chat history using the export button in the chat interface.",
+      "followUpQuestion": "Do you want to continue with a car maintenance question?",
+      "urgency": "low"
+    },
+    "car_health_check": {
+      "reply": "A general car health check should look at oil, tires, brakes, battery, warning lights, and service history.",
+      "followUpQuestion": "Do you want to start with oil, tires, brakes, battery, or warning lights?",
+      "urgency": "low"
+    },
+    "oil_health": {
+      "reply": "Oil health depends on oil level, oil color, mileage, and the last oil change.",
+      "followUpQuestion": "Is the oil level low, or does the oil look very dark or dirty?",
+      "urgency": "medium"
+    },
+    "battery_health": {
+      "reply": "Battery health can be weak if the car starts slowly, lights are dim, or the battery is old.",
+      "followUpQuestion": "How old is the battery, if you know?",
+      "urgency": "medium"
+    },
+    "tire_health": {
+      "reply": "Tire health depends on pressure, tread depth, age, and visible damage.",
+      "followUpQuestion": "Do the tires look worn unevenly or have low pressure?",
+      "urgency": "medium"
+    },
+    "brake_health": {
+      "reply": "Brake health is important for safety. Noises, vibration, or weak braking should be checked carefully.",
+      "followUpQuestion": "Do you notice noise, vibration, or longer braking distance?",
+      "urgency": "high"
+    },
+    "unknown": {
+      "reply": "Sorry, I did not understand that clearly.",
+      "followUpQuestion": "Can you rephrase it using words like brakes, oil, battery, tires, overheating, or service?",
+      "urgency": "low"
+    }
+  }
