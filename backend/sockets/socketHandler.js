@@ -32,14 +32,13 @@ const setupSocket = (server) => {
 
 
         const botMessage = handleUserMessage(content, sessionId);
-        const detectedIntent = botMessage.intent;
+        const responseText = botMessage.text;
 
-        const mockResponse = `I detected your intent as: '${detectedIntent}'. (A proper response will be added by the team later!)`;
-        chat.messages.push({ role: "bot", content: mockResponse });
+        chat.messages.push({ role: "bot", content: responseText });
         await chat.save();
 
         setTimeout(() => {
-          io.to(sessionId).emit("receive_message", { role: "bot", content: mockResponse });
+          io.to(sessionId).emit("receive_message", { role: "bot", content: responseText });
         }, 1000);
       } catch (error) {
         console.error(error);
