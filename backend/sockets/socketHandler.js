@@ -1,6 +1,6 @@
 const { Server } = require("socket.io");
 const Chat = require("../models/Chat");
-const { detectIntent } = require("../../ai-logic/intentDetector");
+const { handleUserMessage } = require("../../ai-logic/responseEngine");
 
 const setupSocket = (server) => {
   const io = new Server(server, {
@@ -31,8 +31,8 @@ const setupSocket = (server) => {
        
 
 
-        const detectionResult = detectIntent(content);
-        const detectedIntent = detectionResult.intent;
+        const botMessage = handleUserMessage(content, sessionId);
+        const detectedIntent = botMessage.intent;
 
         const mockResponse = `I detected your intent as: '${detectedIntent}'. (A proper response will be added by the team later!)`;
         chat.messages.push({ role: "bot", content: mockResponse });
