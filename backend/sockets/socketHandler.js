@@ -1,6 +1,7 @@
 const { Server } = require("socket.io");
 const Chat = require("../models/Chat");
 const { handleUserMessage } = require("../../ai-logic/responseEngine");
+const { resetSession } = require("../../ai-logic/convmemory");
 
 const setupSocket = (server) => {
   const io = new Server(server, {
@@ -13,6 +14,11 @@ const setupSocket = (server) => {
   io.on("connection", (socket) => {
     socket.on("join_session", (sessionId) => {
       socket.join(sessionId);
+    });
+
+    socket.on("clear_chat", (sessionId) => {
+      resetSession(sessionId);
+      console.log("Chat cleared for session:", sessionId);
     });
 
     socket.on("send_message", async (data) => {
