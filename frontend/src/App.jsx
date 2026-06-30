@@ -56,6 +56,7 @@ export default function App() {
   const handleClear = () => {
     setMessages(INITIAL_MESSAGES)
     setIsTyping(false)
+    socket.emit("clear_chat", sessionId)
   }
 
   return (
