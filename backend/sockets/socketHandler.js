@@ -16,9 +16,14 @@ const setupSocket = (server) => {
       socket.join(sessionId);
     });
 
-    socket.on("clear_chat", (sessionId) => {
+    socket.on("clear_chat", async (sessionId) => {
       resetSession(sessionId);
-      console.log("Chat cleared for session:", sessionId);
+      try {
+        await Chat.deleteOne({ sessionId });
+        console.log("Chat cleared for session:", sessionId);
+      } catch (err) {
+        console.error("Failed to delete chat history:", err);
+      }
     });
 
     socket.on("send_message", async (data) => {
