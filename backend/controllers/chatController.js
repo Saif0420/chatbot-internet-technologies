@@ -70,14 +70,68 @@ const getChatHistory = (req, res) => {
   res.status(200).json({ message: "Chat history route" });
 };
 
-const saveMessage = (req, res) => {
-  console.log("Save message logic will go here");
-  res.status(200).json({ message: "Save message route" });
+const saveMessage = async (req, res) => {
+  const { userId, sessionId } = req.params;
+  const { role, content } = req.body;
+
+  if (!role || !content) {
+    return res.status(400).json({ success: false, message: "Role and content are required" });
+  }
+
+  if (!["user", "bot"].includes(role)) {
+    return res.status(400).json({ success: false, message: "Role must be either user or bot" });
+  }
+
+  const chat = await Chat.findOne({ userId, sessionId });
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
+  }
+
+  chat.messages.push({ role, content, timestamp: new Date() });
+  await chat.save();
+
+  res.status(201).json({
+    success: true,
+    message: "Message saved successfully",
+    data: chat.messages[chat.messages.length - 1],
+  });
 };
 
 const exportChatHistory = (req, res) => {
   console.log("Export chat history logic will go here");
   res.status(200).json({ message: "Export chat history route" });
+};
+
+
+const deleteChat = async (req, res) => {
+  const { userId, sessionId } = req.params;
+
+  const chat = await Chat.findOneAndDelete({ userId, sessionId });
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Chat deleted successfully",
+  });
+};
+
+const clearMessages = async (req, res) => {
+  const { userId, sessionId } = req.params;
+
+  const chat = await Chat.findOne({ userId, sessionId });
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
+  }
+
+  chat.messages = [];
+  await chat.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Chat messages cleared successfully",
+  });
 };
 
 module.exports = {
@@ -86,5 +140,7 @@ module.exports = {
   getSingleChat,
   getChatHistory,
   saveMessage,
-  exportChatHistory
+  exportChatHistory,
+  deleteChat,
+  clearMessages,
 };
