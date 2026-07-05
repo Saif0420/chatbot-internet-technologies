@@ -3,6 +3,7 @@
 const { detectIntent } = require("./intentDetector");
 const responses = require("./responses.json");
 const questionFlows = require("./questionFlows.json");
+const { getFallbackMessage } = require("./fallbackmanager");
 
 const {
   getSession,
