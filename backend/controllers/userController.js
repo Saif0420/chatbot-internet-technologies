@@ -253,6 +253,44 @@ const updatePassword = async (req, res) => {
   });
 };
 
+const getUserById = async (req, res) => {
+  const user = await User.findById(req.params.id).select("-password");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "User fetched successfully",
+    data: user,
+  });
+};
+
+const deleteAccount = async (req, res) => {
+  const { password } = req.body;
+
+  if (!password) {
+    return res.status(400).json({ success: false, message: "Password is required to delete account" });
+  }
+
+  const user = await User.findById(req.user.id).select("+password");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    return res.status(401).json({ success: false, message: "Incorrect password" });
+  }
+
+  await User.findByIdAndDelete(req.user.id);
+
+  res.status(200).json({
+    success: true,
+    message: "Account deleted successfully",
+  });
+};
+
 module.exports = {
   getUsers,
   getMe,
@@ -265,4 +303,6 @@ module.exports = {
   getProfile,
   updateEmail,
   updatePassword,
+  getUserById,
+  deleteAccount,
 };
