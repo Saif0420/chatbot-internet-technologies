@@ -2,15 +2,15 @@
 
 const { detectIntent } = require("./intentDetector");
 const responses = require("./responses.json");
-const questionFlows = require("./questionFlows.json");
-const { getFallbackMessage } = require("./fallbackmanager");
+const questionFlows = require("./questionflows.json");
+const { getFallbackText } = require("./fallbackmanager");
 
 const {
   getSession,
   updateSession,
   addMessage,
   resetSession
-} = require("./conversationMemory");
+} = require("./convmemory");
 
 function getTime() {
   return new Date().toISOString();
@@ -120,13 +120,39 @@ function handleUserMessage(message, sessionId) {
     intentName = session.currentIntent;
   }
 
+  // real fallback only happens when there is no active topic
+  if (intentName === "unknown" && !session.currentIntent) {
+    const newFallbackCount = session.fallbackCount + 1;
+
+    updateSession(sessionId, {
+      fallbackCount: newFallbackCount
+    });
+
+    const fallback = getFallbackText(newFallbackCount);
+
+    if (fallback.hardReset) {
+      resetSession(sessionId);
+    }
+
+    addMessage(sessionId, "bot", fallback.text);
+
+    return {
+      sender: "bot",
+      text: fallback.text,
+      timestamp: getTime(),
+      intent: "unknown",
+      sessionId: sessionId
+    };
+  }
+
   // use unknown response if no response exists
   if (!responses[intentName]) {
     intentName = "unknown";
   }
 
   updateSession(sessionId, {
-    currentIntent: intentName
+    currentIntent: intentName,
+    fallbackCount: 0
   });
 
   const updatedSession = getSession(sessionId);
