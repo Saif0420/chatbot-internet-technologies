@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const protect = require("../middleware/auth");
-const { createChat, getAllChats, getSingleChat, getChatHistory, saveMessage, exportChatHistory, deleteChat, clearMessages, renameChat, pinChat, searchChats } = require("../controllers/chatController");
+const { createChat, getAllChats, getSingleChat, getChatHistory, saveMessage, exportChatHistory, deleteChat, clearMessages, renameChat, pinChat, searchChats, markAsRead } = require("../controllers/chatController");
 
 router.post("/:userId/sessions/:sessionId", protect, createChat);
 router.get("/:userId", protect, getAllChats);
@@ -14,5 +14,6 @@ router.delete("/:userId/sessions/:sessionId/messages", protect, clearMessages);
 router.put("/:userId/sessions/:sessionId/rename", protect, renameChat);
 router.put("/:userId/sessions/:sessionId/pin", protect, pinChat);
 router.get("/:userId/search", protect, searchChats);
+router.put("/:userId/sessions/:sessionId/read", protect, markAsRead);
 
 module.exports = router;
