@@ -64,6 +64,68 @@ const getSingleChat = async (req, res) => {
   });
 };
 
+const renameChat = async (req, res) => {
+  const { userId, sessionId } = req.params;
+  const { title } = req.body;
+
+  if (!title) {
+    return res.status(400).json({ success: false, message: "Title is required" });
+  }
+
+  const chat = await Chat.findOneAndUpdate(
+    { userId, sessionId },
+    { title },
+    { new: true }
+  );
+
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Chat renamed successfully",
+    data: chat,
+  });
+};
+
+const pinChat = async (req, res) => {
+  const { userId, sessionId } = req.params;
+
+  const chat = await Chat.findOne({ userId, sessionId });
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
+  }
+
+  chat.isPinned = !chat.isPinned;
+  await chat.save();
+
+  res.status(200).json({
+    success: true,
+    message: chat.isPinned ? "Chat pinned successfully" : "Chat unpinned successfully",
+    data: chat,
+  });
+};
+
+const searchChats = async (req, res) => {
+  const { userId } = req.params;
+  const { query } = req.query;
+
+  if (!query) {
+    return res.status(400).json({ success: false, message: "Search query is required" });
+  }
+
+  const chats = await Chat.find({
+    userId,
+    title: { $regex: query, $options: "i" },
+  }).select("-messages");
+
+  res.status(200).json({
+    success: true,
+    message: "Chats fetched successfully",
+    data: chats,
+  });
+};
 
 const getChatHistory = (req, res) => {
   console.log("Get chat history logic will go here");
@@ -143,4 +205,7 @@ module.exports = {
   exportChatHistory,
   deleteChat,
   clearMessages,
+  renameChat,
+  pinChat,
+  searchChats,
 };
