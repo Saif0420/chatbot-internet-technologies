@@ -54,9 +54,15 @@ function resetSession(sessionId) {
   return sessions[sessionId];
 }
 
+function getMessages(sessionId) {
+  const session = getSession(sessionId);
+  return session.messages;
+}
+
 module.exports = {
   getSession,
   updateSession,
   addMessage,
-  resetSession
+  resetSession,
+  getMessages
 };

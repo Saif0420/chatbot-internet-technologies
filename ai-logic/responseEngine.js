@@ -2,37 +2,145 @@
 
 const { detectIntent } = require("./intentDetector");
 const responses = require("./responses.json");
+const questionFlows = require("./questionFlows.json");
+const { getFallbackMessage } = require("./fallbackmanager");
+
+const {
+  getSession,
+  updateSession,
+  addMessage,
+  resetSession
+} = require("./conversationMemory");
 
 function getTime() {
   return new Date().toISOString();
 }
 
-function buildText(response) {
+function isFollowUp(message) {
+  if (!message) return false;
+
+  const text = message.trim().toLowerCase();
+
+  if (text.length <= 25) {
+    return true;
+  }
+
+  const followUpWords = [
+    "yes",
+    "no",
+    "maybe",
+    "sometimes",
+    "always",
+    "never",
+    "grinding",
+    "squeaking",
+    "clicking",
+    "slow",
+    "weak",
+    "old",
+    "low",
+    "high",
+    "last year",
+    "today",
+    "yesterday",
+    "not sure"
+  ];
+
+  for (const word of followUpWords) {
+    if (text.includes(word)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function getNextQuestion(intentName, session) {
+  const questions = questionFlows[intentName];
+
+  if (!questions || questions.length === 0) {
+    return responses[intentName].followUpQuestion;
+  }
+
+  for (const question of questions) {
+    if (!session.askedQuestions.includes(question)) {
+      session.askedQuestions.push(question);
+      return question;
+    }
+  }
+
+  return "We covered the main questions for this topic. Do you want to check another car issue?";
+}
+
+function buildText(response, intentName, session) {
   if (!response) {
     response = responses.unknown;
   }
 
-  return response.reply + " " + response.followUpQuestion;
+  const nextQuestion = getNextQuestion(intentName, session);
+
+  return response.reply + " " + nextQuestion;
 }
 
 function handleUserMessage(message, sessionId) {
+  const session = getSession(sessionId);
+
+  addMessage(sessionId, "user", message);
+
   const result = detectIntent(message);
   let intentName = result.intent;
+
+  // reset the current session
+  if (intentName === "reset_conversation") {
+    resetSession(sessionId);
+
+    const text =
+      responses.reset_conversation.reply +
+      " " +
+      responses.reset_conversation.followUpQuestion;
+
+    addMessage(sessionId, "bot", text);
+
+    return {
+      sender: "bot",
+      text: text,
+      timestamp: getTime(),
+      intent: "reset_conversation",
+      sessionId: sessionId
+    };
+  }
+
+  // if user gives a short answer, continue the current topic
+  if (session.currentIntent && isFollowUp(message)) {
+    intentName = session.currentIntent;
+  }
+
+  // if no new intent is found, continue the current topic
+  if (intentName === "unknown" && session.currentIntent) {
+    intentName = session.currentIntent;
+  }
 
   // use unknown response if no response exists
   if (!responses[intentName]) {
     intentName = "unknown";
   }
 
+  updateSession(sessionId, {
+    currentIntent: intentName
+  });
+
+  const updatedSession = getSession(sessionId);
   const response = responses[intentName];
 
   const botMessage = {
     sender: "bot",
-    text: buildText(response),
+    text: buildText(response, intentName, updatedSession),
     timestamp: getTime(),
     intent: intentName,
     sessionId: sessionId
   };
+
+  addMessage(sessionId, "bot", botMessage.text);
 
   return botMessage;
 }
