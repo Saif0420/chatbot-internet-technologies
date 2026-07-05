@@ -33,13 +33,31 @@ const getAllChats = async (req, res) => {
   const chats = await Chat.find({ userId })
     .sort({ isPinned: -1, createdAt: -1 })
     .skip(skip)
-    .limit(limit)
-    .select("-messages");
+    .limit(limit);
+
+  const formatted = chats.map((chat) => {
+    const lastMessage = chat.messages[chat.messages.length - 1] || null;
+    const unreadCount = chat.messages.filter((m) => !m.isRead && m.role === "bot").length;
+
+    return {
+      _id: chat._id,
+      userId: chat.userId,
+      sessionId: chat.sessionId,
+      title: chat.title,
+      isPinned: chat.isPinned,
+      lastMessage: lastMessage
+        ? { role: lastMessage.role, content: lastMessage.content, timestamp: lastMessage.timestamp }
+        : null,
+      unreadCount,
+      createdAt: chat.createdAt,
+      updatedAt: chat.updatedAt,
+    };
+  });
 
   res.status(200).json({
     success: true,
     message: "Chats fetched successfully",
-    data: chats,
+    data: formatted,
     pagination: {
       total,
       page,
@@ -127,6 +145,23 @@ const searchChats = async (req, res) => {
   });
 };
 
+const markAsRead = async (req, res) => {
+  const { userId, sessionId } = req.params;
+
+  const chat = await Chat.findOne({ userId, sessionId });
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
+  }
+
+  chat.messages = chat.messages.map((m) => ({ ...m.toObject(), isRead: true }));
+  await chat.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Messages marked as read successfully",
+  });
+};
+
 const getChatHistory = (req, res) => {
   console.log("Get chat history logic will go here");
   res.status(200).json({ message: "Chat history route" });
@@ -208,4 +243,5 @@ module.exports = {
   renameChat,
   pinChat,
   searchChats,
+  markAsRead,
 };
