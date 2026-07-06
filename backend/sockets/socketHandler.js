@@ -1,7 +1,6 @@
 const { Server } = require("socket.io");
 const Chat = require("../models/Chat");
-const { handleUserMessage } = require("../../ai-logic/responseEngine");
-const { resetSession } = require("../../ai-logic/convmemory");
+const { chat, resetChat } = require("../chatEngine");
 
 const setupSocket = (server) => {
   const io = new Server(server, {
@@ -17,10 +16,9 @@ const setupSocket = (server) => {
     });
 
     socket.on("clear_chat", async (sessionId) => {
-      resetSession(sessionId);
+      resetChat(sessionId);
       try {
         await Chat.deleteOne({ sessionId });
-        console.log("Chat cleared for session:", sessionId);
       } catch (err) {
         console.error("Failed to delete chat history:", err);
       }
@@ -31,25 +29,21 @@ const setupSocket = (server) => {
       console.log("Message received from frontend:", content);
 
       try {
-        let chat = await Chat.findOne({ sessionId });
-        if (!chat) {
-          chat = new Chat({ userId, sessionId, messages: [] });
+        let chatDoc = await Chat.findOne({ sessionId });
+        if (!chatDoc) {
+          chatDoc = new Chat({ userId, sessionId, messages: [] });
         }
 
-        chat.messages.push({ role: "user", content });
-        await chat.save();
+        chatDoc.messages.push({ role: "user", content });
+        await chatDoc.save();
 
-       
+        const replyText = await chat(sessionId, content);
 
-
-        const botMessage = handleUserMessage(content, sessionId);
-        const responseText = botMessage.text;
-
-        chat.messages.push({ role: "bot", content: responseText });
-        await chat.save();
+        chatDoc.messages.push({ role: "bot", content: replyText });
+        await chatDoc.save();
 
         setTimeout(() => {
-          io.to(sessionId).emit("receive_message", { role: "bot", content: responseText });
+          io.to(sessionId).emit("receive_message", { role: "bot", content: replyText });
         }, 1000);
       } catch (error) {
         console.error(error);
