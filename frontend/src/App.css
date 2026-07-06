@@ -347,3 +347,53 @@ body {
 .message-input__textarea::placeholder {
   color: var(--text-muted);
 }
+.message-input__send {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+}
+
+.message-input__send:hover:not(:disabled) {
+  background: #7c74ff;
+}
+
+.message-input__send:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.message-input__send:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.message-input__send:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.message-input__hint {
+  margin-top: 7px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.message-input__hint kbd {
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+}
