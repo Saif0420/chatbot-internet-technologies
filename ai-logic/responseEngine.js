@@ -1,6 +1,6 @@
 // responseEngine.js - creates bot replies from detected intents
 
-const { detectIntent } = require("./intentDetector");
+const { detectIntent } = require("../backend/intentDetector");
 const responses = require("./responses.json");
 const questionFlows = require("./questionflows.json");
 const { getFallbackText } = require("./fallbackmanager");
@@ -82,12 +82,12 @@ function buildText(response, intentName, session) {
   return response.reply + " " + nextQuestion;
 }
 
-function handleUserMessage(message, sessionId) {
+async function handleUserMessage(message, sessionId) {
   const session = getSession(sessionId);
 
   addMessage(sessionId, "user", message);
 
-  const result = detectIntent(message);
+  const result = await detectIntent(message);
   let intentName = result.intent;
 
   // reset the current session

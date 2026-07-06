@@ -1,50 +1,36 @@
-// intentDetector.js - matches user messages to intents using keywords
-
+const OpenAI = require("openai");
 const intents = require("./intents.json");
 
-function detectIntent(message) {
-  // handling empty or missing input
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const intentNames = intents
+  .map((i) => i.name)
+  .filter((n) => n !== "unknown")
+  .join(", ");
+
+async function detectIntent(message) {
   if (!message || message.trim() === "") {
-    return { intent: "unknown", score: 0, matchedKeywords: [] };
+    return { intent: "unknown" };
   }
 
-  const lower = message.toLowerCase().trim();
+  const systemPrompt = `You are an intent classifier for a car maintenance chatbot.
+The available intents are: ${intentNames}.
+Given the user message, reply with only the single most matching intent name from the list above.
+If nothing matches, reply with: unknown`;
 
-  let bestIntent = "unknown";
-  let bestScore = 0;
-  let bestPriority = 0;
-  let bestKeywords = [];
+  const response = await client.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: message }
+    ],
+    temperature: 0
+  });
 
-  for (const intent of intents) {
-    if (intent.name === "unknown") continue;
+  const intent = response.choices[0].message.content.trim().toLowerCase();
 
-    // checking which keywords appear in the message
-    const matched = [];
-    for (const keyword of intent.keywords) {
-      if (lower.includes(keyword)) {
-        matched.push(keyword);
-      }
-    }
-
-    if (matched.length === 0) continue;
-
-    // picking this intent if more matches, or same matches but higher priority
-    if (
-      matched.length > bestScore ||
-      (matched.length === bestScore && intent.priority > bestPriority)
-    ) {
-      bestIntent = intent.name;
-      bestScore = matched.length;
-      bestPriority = intent.priority;
-      bestKeywords = matched;
-    }
-  }
-
-  return {
-    intent: bestIntent,
-    score: bestScore,
-    matchedKeywords: bestKeywords,
-  };
+  const valid = intents.find((i) => i.name === intent);
+  return { intent: valid ? intent : "unknown" };
 }
 
 module.exports = { detectIntent };
