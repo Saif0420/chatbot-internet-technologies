@@ -79,7 +79,11 @@ function buildText(response, intentName, session) {
 
   const nextQuestion = getNextQuestion(intentName, session);
 
-  return response.reply + " " + nextQuestion;
+  if (session.askedQuestions.length > 1) {
+    return nextQuestion;
+  }
+  
+  return response.reply + " " +  nextQuestion;
 }
 
 function handleUserMessage(message, sessionId) {
