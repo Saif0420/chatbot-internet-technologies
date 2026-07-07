@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { socket } from './socket.js'
-import ControlBar from './components/ControlBar.jsx'
-import ChatWindow from './components/ChatWindow.jsx'
-import MessageInput from './components/MessageInput.jsx'
+import ControlBar from './Components/ControlBar.jsx'
+import ChatWindow from './Components/ChatWindow.jsx'
+import MessageInput from './Components/MessageInput.jsx'
 
 const sessionId = 'demo-session'
 const userId = '5f50c31e938927001712a52d'
