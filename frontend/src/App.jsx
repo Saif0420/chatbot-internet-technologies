@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { socket } from './socket.js'
 import ControlBar from './components/ControlBar.jsx'
-import ChatWindow from './components/ChatWindow.jsx'
+import ChatWindow from './components/chatWindow.jsx'
 import MessageInput from './components/MessageInput.jsx'
 
 const sessionId = 'demo-session'
@@ -58,10 +58,28 @@ export default function App() {
     setIsTyping(false)
     socket.emit("clear_chat", sessionId)
   }
+const handleExportJson = () => {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    messages: messages,
+  }
 
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: 'application/json',
+  })
+
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+
+  link.href = url
+  link.download = 'chat-export.json'
+  link.click()
+
+  URL.revokeObjectURL(url)
+}
   return (
     <div className="app">
-      <ControlBar onClear={handleClear} />
+      <ControlBar onClear={handleClear} onExportJson={handleExportJson} />
       <ChatWindow messages={messages} isTyping={isTyping} />
       <MessageInput onSend={handleSend} disabled={isTyping} />
     </div>
