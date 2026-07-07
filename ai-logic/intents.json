@@ -11,13 +11,13 @@
   },
   {
     "name": "brake_issue",
-    "keywords": ["brake", "brakes", "braking", "squeak", "grinding", "brake pad", "brake noise", "soft brake", "brake light", "dead battery", "jump start", "wont start", "won't start", "car wont start", "car won't start",
-        "not turning on", "not starting", "does not start", "doesn't start", "car not starting", "car is not starting", "car is not turning on", "turning on", "start problem", "starting problem", "clicking", "starter" ],
-      "priority": 6
+    "keywords": ["brake", "brakes", "braking", "squeak", "grinding", "brake pad", "brake noise", "soft brake", "brake light"],
+    "priority": 6
   },
   {
     "name": "battery_issue",
-    "keywords": ["battery", "dead battery", "jump start", "wont start", "won't start", "car wont start", "car won't start", "clicking", "starter"],
+    "keywords": ["battery", "dead battery", "jump start", "wont start", "won't start", "car wont start", "car won't start", "clicking", "starter",
+        "not turning on", "not starting", "does not start", "doesn't start", "car not starting", "car is not starting", "car is not turning on", "start problem", "starting problem"],
     "priority": 6
   },
   {
@@ -84,7 +84,7 @@
     "name": "goodbye",
     "keywords": ["bye", "goodbye", "see you", "exit"],
     "priority": 2
-  }, 
+  },
 
   {
     "name": "unknown",

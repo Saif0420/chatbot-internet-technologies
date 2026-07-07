@@ -21,29 +21,18 @@ function isFollowUp(message) {
 
   const text = message.trim().toLowerCase();
 
-  if (text.length <= 25) {
+  // numbers usually mean a real answer (mileage, age, "1 year", "80000 km")
+  if (/\d/.test(text)) {
     return true;
   }
 
   const followUpWords = [
-    "yes",
-    "no",
-    "maybe",
-    "sometimes",
-    "always",
-    "never",
-    "grinding",
-    "squeaking",
-    "clicking",
-    "slow",
-    "weak",
-    "old",
-    "low",
-    "high",
-    "last year",
-    "today",
-    "yesterday",
-    "not sure"
+    "yes", "no", "maybe", "sometimes", "always", "never",
+    "grinding", "squeaking", "clicking", "slow", "weak", "old",
+    "low", "high", "last year", "today", "yesterday", "not sure",
+    "dirty", "clean", "light", "normal", "fine", "ok", "okay",
+    "leak", "leaking", "none", "little", "a lot",
+    "flashing", "blinking", "solid", "steady", "constant", "flicker"
   ];
 
   for (const word of followUpWords) {
@@ -72,14 +61,18 @@ function getNextQuestion(intentName, session) {
   return "We covered the main questions for this topic. Do you want to check another car issue?";
 }
 
-function buildText(response, intentName, session) {
+function buildText(response, intentName, session, isNewTopic) {
   if (!response) {
     response = responses.unknown;
   }
 
   const nextQuestion = getNextQuestion(intentName, session);
 
-  return response.reply + " " + nextQuestion;
+  if (isNewTopic) {
+    return response.reply + " " + nextQuestion;
+  }
+
+  return nextQuestion;
 }
 
 function handleUserMessage(message, sessionId) {
@@ -90,7 +83,6 @@ function handleUserMessage(message, sessionId) {
   const result = detectIntent(message);
   let intentName = result.intent;
 
-  // reset the current session
   if (intentName === "reset_conversation") {
     resetSession(sessionId);
 
@@ -110,45 +102,66 @@ function handleUserMessage(message, sessionId) {
     };
   }
 
-  // if user gives a short answer, continue the current topic
-  if (session.currentIntent && isFollowUp(message)) {
-    intentName = session.currentIntent;
-  }
+  const hasRealMatch = result.score > 0;
 
-  // if no new intent is found, continue the current topic
-  if (intentName === "unknown" && session.currentIntent) {
-    intentName = session.currentIntent;
-  }
+  if (!hasRealMatch) {
+    if (session.currentIntent && isFollowUp(message)) {
+      // real short/vague answer, keep the topic going
+      intentName = session.currentIntent;
+    } else if (session.currentIntent) {
+      // unclear message even with a topic active, this still counts as a fallback
+      const newFallbackCount = session.fallbackCount + 1;
 
-  // real fallback only happens when there is no active topic
-  if (intentName === "unknown" && !session.currentIntent) {
-    const newFallbackCount = session.fallbackCount + 1;
+      updateSession(sessionId, {
+        fallbackCount: newFallbackCount
+      });
 
-    updateSession(sessionId, {
-      fallbackCount: newFallbackCount
-    });
+      const fallback = getFallbackText(newFallbackCount);
 
-    const fallback = getFallbackText(newFallbackCount);
+      if (fallback.hardReset) {
+        resetSession(sessionId);
+      }
 
-    if (fallback.hardReset) {
-      resetSession(sessionId);
+      addMessage(sessionId, "bot", fallback.text);
+
+      return {
+        sender: "bot",
+        text: fallback.text,
+        timestamp: getTime(),
+        intent: "unknown",
+        sessionId: sessionId
+      };
+    } else {
+      // real fallback, no active topic at all
+      const newFallbackCount = session.fallbackCount + 1;
+
+      updateSession(sessionId, {
+        fallbackCount: newFallbackCount
+      });
+
+      const fallback = getFallbackText(newFallbackCount);
+
+      if (fallback.hardReset) {
+        resetSession(sessionId);
+      }
+
+      addMessage(sessionId, "bot", fallback.text);
+
+      return {
+        sender: "bot",
+        text: fallback.text,
+        timestamp: getTime(),
+        intent: "unknown",
+        sessionId: sessionId
+      };
     }
-
-    addMessage(sessionId, "bot", fallback.text);
-
-    return {
-      sender: "bot",
-      text: fallback.text,
-      timestamp: getTime(),
-      intent: "unknown",
-      sessionId: sessionId
-    };
   }
 
-  // use unknown response if no response exists
   if (!responses[intentName]) {
     intentName = "unknown";
   }
+
+  const isNewTopic = intentName !== session.currentIntent;
 
   updateSession(sessionId, {
     currentIntent: intentName,
@@ -160,7 +173,7 @@ function handleUserMessage(message, sessionId) {
 
   const botMessage = {
     sender: "bot",
-    text: buildText(response, intentName, updatedSession),
+    text: buildText(response, intentName, updatedSession, isNewTopic),
     timestamp: getTime(),
     intent: intentName,
     sessionId: sessionId
