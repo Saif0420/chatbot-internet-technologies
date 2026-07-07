@@ -2,8 +2,12 @@
 #   GRADING_IGNORE_EMAILS - Comma-separated emails to exclude, e.g.
 #                           "lecturer@uni.edu,assistant@uni.edu"
 
+include:
+  - local: deployment.yml
+
 stages:
   - analyze
+  - deploy
 
 analyze:
   stage: analyze
