@@ -16,20 +16,23 @@ function getTime() {
   return new Date().toISOString();
 }
 
-// true for short vague answers that should keep the current topic going
 function isFollowUp(message) {
   if (!message) return false;
 
   const text = message.trim().toLowerCase();
 
-  if (text.length <= 25) {
+  // numbers usually mean a real answer (mileage, age, "1 year", "80000 km")
+  if (/\d/.test(text)) {
     return true;
   }
 
   const followUpWords = [
     "yes", "no", "maybe", "sometimes", "always", "never",
     "grinding", "squeaking", "clicking", "slow", "weak", "old",
-    "low", "high", "last year", "today", "yesterday", "not sure"
+    "low", "high", "last year", "today", "yesterday", "not sure",
+    "dirty", "clean", "light", "normal", "fine", "ok", "okay",
+    "leak", "leaking", "none", "little", "a lot",
+    "flashing", "blinking", "solid", "steady", "constant", "flicker"
   ];
 
   for (const word of followUpWords) {
@@ -58,7 +61,6 @@ function getNextQuestion(intentName, session) {
   return "We covered the main questions for this topic. Do you want to check another car issue?";
 }
 
-// isNewTopic decides if we say the base reply again or just ask the next question
 function buildText(response, intentName, session, isNewTopic) {
   if (!response) {
     response = responses.unknown;
@@ -81,7 +83,6 @@ function handleUserMessage(message, sessionId) {
   const result = detectIntent(message);
   let intentName = result.intent;
 
-  // reset the current session
   if (intentName === "reset_conversation") {
     resetSession(sessionId);
 
@@ -101,15 +102,37 @@ function handleUserMessage(message, sessionId) {
     };
   }
 
-  // did the detector actually find real keywords, or is this just "unknown"?
   const hasRealMatch = result.score > 0;
 
   if (!hasRealMatch) {
-    if (session.currentIntent) {
-      // no clear new topic in this message, keep the active topic going covers followup answers
+    if (session.currentIntent && isFollowUp(message)) {
+      // real short/vague answer, keep the topic going
       intentName = session.currentIntent;
+    } else if (session.currentIntent) {
+      // unclear message even with a topic active, this still counts as a fallback
+      const newFallbackCount = session.fallbackCount + 1;
+
+      updateSession(sessionId, {
+        fallbackCount: newFallbackCount
+      });
+
+      const fallback = getFallbackText(newFallbackCount);
+
+      if (fallback.hardReset) {
+        resetSession(sessionId);
+      }
+
+      addMessage(sessionId, "bot", fallback.text);
+
+      return {
+        sender: "bot",
+        text: fallback.text,
+        timestamp: getTime(),
+        intent: "unknown",
+        sessionId: sessionId
+      };
     } else {
-      // real fallback only happens when there is no active topic
+      // real fallback, no active topic at all
       const newFallbackCount = session.fallbackCount + 1;
 
       updateSession(sessionId, {
@@ -133,10 +156,7 @@ function handleUserMessage(message, sessionId) {
       };
     }
   }
-  // if hasRealMatch is true, intentName from the detector is used directly,
-  // this lets the bot switch topics mid flow
 
-  // use unknown response if no response exists
   if (!responses[intentName]) {
     intentName = "unknown";
   }
