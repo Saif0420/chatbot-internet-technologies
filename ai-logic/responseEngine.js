@@ -16,6 +16,7 @@ function getTime() {
   return new Date().toISOString();
 }
 
+// true for short vague answers that should keep the current topic going
 function isFollowUp(message) {
   if (!message) return false;
 
@@ -26,24 +27,9 @@ function isFollowUp(message) {
   }
 
   const followUpWords = [
-    "yes",
-    "no",
-    "maybe",
-    "sometimes",
-    "always",
-    "never",
-    "grinding",
-    "squeaking",
-    "clicking",
-    "slow",
-    "weak",
-    "old",
-    "low",
-    "high",
-    "last year",
-    "today",
-    "yesterday",
-    "not sure"
+    "yes", "no", "maybe", "sometimes", "always", "never",
+    "grinding", "squeaking", "clicking", "slow", "weak", "old",
+    "low", "high", "last year", "today", "yesterday", "not sure"
   ];
 
   for (const word of followUpWords) {
@@ -72,18 +58,19 @@ function getNextQuestion(intentName, session) {
   return "We covered the main questions for this topic. Do you want to check another car issue?";
 }
 
-function buildText(response, intentName, session) {
+// isNewTopic decides if we say the base reply again or just ask the next question
+function buildText(response, intentName, session, isNewTopic) {
   if (!response) {
     response = responses.unknown;
   }
 
   const nextQuestion = getNextQuestion(intentName, session);
 
-  if (session.askedQuestions.length > 1) {
-    return nextQuestion;
+  if (isNewTopic) {
+    return response.reply + " " + nextQuestion;
   }
-  
-  return response.reply + " " +  nextQuestion;
+
+  return nextQuestion;
 }
 
 function handleUserMessage(message, sessionId) {
@@ -114,45 +101,47 @@ function handleUserMessage(message, sessionId) {
     };
   }
 
-  // if user gives a short answer, continue the current topic
-  if (session.currentIntent && isFollowUp(message)) {
-    intentName = session.currentIntent;
-  }
+  // did the detector actually find real keywords, or is this just "unknown"?
+  const hasRealMatch = result.score > 0;
 
-  // if no new intent is found, continue the current topic
-  if (intentName === "unknown" && session.currentIntent) {
-    intentName = session.currentIntent;
-  }
+  if (!hasRealMatch) {
+    if (session.currentIntent) {
+      // no clear new topic in this message, keep the active topic going covers followup answers
+      intentName = session.currentIntent;
+    } else {
+      // real fallback only happens when there is no active topic
+      const newFallbackCount = session.fallbackCount + 1;
 
-  // real fallback only happens when there is no active topic
-  if (intentName === "unknown" && !session.currentIntent) {
-    const newFallbackCount = session.fallbackCount + 1;
+      updateSession(sessionId, {
+        fallbackCount: newFallbackCount
+      });
 
-    updateSession(sessionId, {
-      fallbackCount: newFallbackCount
-    });
+      const fallback = getFallbackText(newFallbackCount);
 
-    const fallback = getFallbackText(newFallbackCount);
+      if (fallback.hardReset) {
+        resetSession(sessionId);
+      }
 
-    if (fallback.hardReset) {
-      resetSession(sessionId);
+      addMessage(sessionId, "bot", fallback.text);
+
+      return {
+        sender: "bot",
+        text: fallback.text,
+        timestamp: getTime(),
+        intent: "unknown",
+        sessionId: sessionId
+      };
     }
-
-    addMessage(sessionId, "bot", fallback.text);
-
-    return {
-      sender: "bot",
-      text: fallback.text,
-      timestamp: getTime(),
-      intent: "unknown",
-      sessionId: sessionId
-    };
   }
+  // if hasRealMatch is true, intentName from the detector is used directly,
+  // this lets the bot switch topics mid flow
 
   // use unknown response if no response exists
   if (!responses[intentName]) {
     intentName = "unknown";
   }
+
+  const isNewTopic = intentName !== session.currentIntent;
 
   updateSession(sessionId, {
     currentIntent: intentName,
@@ -164,7 +153,7 @@ function handleUserMessage(message, sessionId) {
 
   const botMessage = {
     sender: "bot",
-    text: buildText(response, intentName, updatedSession),
+    text: buildText(response, intentName, updatedSession, isNewTopic),
     timestamp: getTime(),
     intent: intentName,
     sessionId: sessionId
