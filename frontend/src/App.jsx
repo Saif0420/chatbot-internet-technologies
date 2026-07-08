@@ -6,10 +6,16 @@ import MessageInput from './Components/MessageInput.jsx'
 
 const userId = '5f50c31e938927001712a52d'
 
+function generateId() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now().toString() + Math.random().toString(36).substring(2)
+}
+
 function getSessionId() {
   let id = localStorage.getItem('sessionId')
   if (!id) {
-    id = crypto.randomUUID()
+    id = generateId()
     localStorage.setItem('sessionId', id)
   }
   return id
@@ -86,7 +92,7 @@ export default function App() {
   }
 
   const handleClear = () => {
-    const newSessionId = crypto.randomUUID()
+    const newSessionId = generateId()
     localStorage.setItem('sessionId', newSessionId)
     setMessages(INITIAL_MESSAGES)
     setIsTyping(false)
