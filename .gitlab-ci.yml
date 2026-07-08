@@ -20,7 +20,7 @@ analyze:
 
 deploy:
   stage: deploy
-  image: alpine:latest
+  image: alpine:3.14
 
   before_script:
     - apk add --no-cache openssh-client
