@@ -1,4 +1,4 @@
-export default function ControlBar({ onClear }) {
+export default function ControlBar({ onClear, onExportJson }) {
   return (
     <header className="control-bar">
       <div className="control-bar__identity">
@@ -21,6 +21,14 @@ export default function ControlBar({ onClear }) {
       </div>
 
       <nav className="control-bar__actions" aria-label="Chat actions">
+        <button
+          className="control-bar__btn"
+          onClick={onExportJson}
+          title="Export conversation as JSON"
+          aria-label="Export conversation as JSON"
+        >
+          Export JSON
+        </button>
         <button
           className="control-bar__btn"
           onClick={onClear}
