@@ -54,10 +54,49 @@ body {
   overflow: hidden;
 }
 
+.app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(circle at 25% 20%, rgba(108, 99, 255, 0.12), transparent 28%),
+    radial-gradient(circle at 80% 70%, rgba(108, 99, 255, 0.08), transparent 32%),
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+
+  background-size:
+    auto,
+    auto,
+    34px 34px,
+    34px 34px;
+
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    180deg,
+    rgba(15,17,23,0.15),
+    rgba(15,17,23,0.75)
+  );
+
+  pointer-events: none;
+  z-index: 1;
+}
+
 .app > * {
+  position: relative;
+  z-index: 2;
+
   opacity: 0;
-  animation: show-content .25s ease forwards;
-  animation-delay: .72s;
+  animation: show-content 0.25s ease forwards;
+  animation-delay: 0.72s;
 }
 
 .control-bar {
