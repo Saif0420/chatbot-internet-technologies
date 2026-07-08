@@ -30,18 +30,33 @@ body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.6;
 }
+.app-wrapper {
+  height: 100vh;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  overflow: hidden;
+  animation: unfold-chat 0.95s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
 .app {
   display: flex;
   flex-direction: column;
   width: 100%;
   max-width: 860px;
-  height: 100vh;
+  height: 100%;
   margin: 0 auto;
   background-color: var(--surface);
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
   position: relative;
   overflow: hidden;
+}
+
+.app > * {
+  opacity: 0;
+  animation: show-content .25s ease forwards;
+  animation-delay: .72s;
 }
 
 .control-bar {
@@ -346,4 +361,25 @@ body {
 
 .message-input__textarea::placeholder {
   color: var(--text-muted);
+}
+
+@keyframes unfold-chat {
+  0% {
+    clip-path: inset(calc(50% - 1px) 48% calc(50% - 1px) 48%);
+  }
+  30% {
+    clip-path: inset(calc(50% - 1px) 0 calc(50% - 1px) 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes show-content {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

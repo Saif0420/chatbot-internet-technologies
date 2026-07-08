@@ -121,10 +121,12 @@ export default function App() {
   }
 
   return (
-    <div className="app">
-      <ControlBar onClear={handleClear} onExportJson={handleExportJson} />
-      <ChatWindow messages={messages} isTyping={isTyping} />
-      <MessageInput onSend={handleSend} disabled={isTyping} />
+    <div className="app-wrapper">
+      <div className="app">
+        <ControlBar onClear={handleClear} onExportJson={handleExportJson} />
+        <ChatWindow messages={messages} isTyping={isTyping} />
+        <MessageInput onSend={handleSend} disabled={isTyping} />
+      </div>
     </div>
   )
 }
