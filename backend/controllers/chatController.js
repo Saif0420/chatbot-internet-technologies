@@ -162,9 +162,24 @@ const markAsRead = async (req, res) => {
   });
 };
 
-const getChatHistory = (req, res) => {
-  console.log("Get chat history logic will go here");
-  res.status(200).json({ message: "Chat history route" });
+const getChatHistory = async (req, res) => {
+  const { userId, sessionId } = req.params;
+
+  try {
+    const chat = await Chat.findOne({ userId, sessionId });
+    if (!chat) {
+      return res.status(404).json({ success: false, message: "Chat not found" });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Chat history fetched successfully",
+      data: chat.messages,
+    });
+  } catch (error) {
+    console.error("Error fetching chat history:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 };
 
 const saveMessage = async (req, res) => {
@@ -194,9 +209,29 @@ const saveMessage = async (req, res) => {
   });
 };
 
-const exportChatHistory = (req, res) => {
-  console.log("Export chat history logic will go here");
-  res.status(200).json({ message: "Export chat history route" });
+const exportChatHistory = async (req, res) => {
+  const { userId, sessionId } = req.params;
+
+  try {
+    const chat = await Chat.findOne({ userId, sessionId });
+    if (!chat) {
+      return res.status(404).json({ success: false, message: "Chat not found" });
+    }
+
+    const exportData = {
+      sessionId: chat.sessionId,
+      title: chat.title,
+      exportedAt: new Date().toISOString(),
+      messages: chat.messages
+    };
+
+    res.setHeader('Content-disposition', `attachment; filename=chat-export-${sessionId}.json`);
+    res.setHeader('Content-type', 'application/json');
+    res.status(200).send(JSON.stringify(exportData, null, 2));
+  } catch (error) {
+    console.error("Error exporting chat history:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 };
 
 
