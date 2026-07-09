@@ -11,15 +11,4 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const chatLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 30,
-  message: {
-    success: false,
-    message: "Too many requests, please slow down",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-module.exports = { authLimiter, chatLimiter };
+module.exports = { authLimiter };
