@@ -2,6 +2,8 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const http = require("http");
+const cors = require("cors");
+const helmet = require("helmet");
 
 const app = express();
 const server = http.createServer(app);
@@ -10,13 +12,17 @@ setupSocket(server);
 const userRoutes = require("./routes/userRoutes");
 const chatRoutes = require("./routes/chatRoutes");
 const settingsRoutes = require("./routes/settingsRoutes");
-const cors = require("cors");
 const { notFound, errorHandler } = require("./middleware/error");
 const sanitizeInput = require("./middleware/sanitize");
 const logger = require("./middleware/logger");
 
-app.use(cors());
 app.use(express.json());
+app.use(helmet());
+app.use(cors({
+  origin: process.env.CLIENT_URL || "http://localhost:5173",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 app.use(express.urlencoded({ extended: true }));
 
 mongoose.connect("mongodb://127.0.0.1:27017/mydatabase")
