@@ -11,11 +11,12 @@ export default function ControlBar({ onClear, onExportJson }) {
             />
           </svg>
         </div>
+
         <div className="control-bar__meta">
-          <span className="control-bar__name">Assistant</span>
+          <span className="control-bar__name">Diagnostic Advisor</span>
           <span className="control-bar__status">
             <span className="control-bar__status-dot" />
-            Online
+            Vehicle Analysis Ready
           </span>
         </div>
       </div>
@@ -29,6 +30,7 @@ export default function ControlBar({ onClear, onExportJson }) {
         >
           Export JSON
         </button>
+
         <button
           className="control-bar__btn"
           onClick={onClear}
