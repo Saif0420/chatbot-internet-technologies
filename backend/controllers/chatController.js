@@ -200,6 +200,10 @@ const saveMessage = asyncWrapper(async (req, res) => {
     return res.status(404).json({ success: false, message: "Chat not found" });
   }
 
+  if (chat.messages.length >= chat.messageLimit) {
+    return res.status(400).json({ success: false, message: `Message limit of ${chat.messageLimit} reached for this chat` });
+  }
+
   chat.messages.push({ role, content, timestamp: new Date() });
   await chat.save();
 
