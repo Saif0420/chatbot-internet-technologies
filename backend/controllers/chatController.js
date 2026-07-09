@@ -3,7 +3,7 @@ const asyncWrapper = require("../utils/asyncWrapper");
 
 const createChat = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
-  const { title } = req.body;
+  const title = req.body?.title || "New Chat";
 
   const existingChat = await Chat.findOne({ sessionId });
   if (existingChat) {
@@ -197,7 +197,11 @@ const saveMessage = asyncWrapper(async (req, res) => {
 
   const chat = await Chat.findOne({ userId, sessionId });
   if (!chat) {
-    return res.status(404).json({ success: false, message: "Chat not found" });
+  return res.status(404).json({ success: false, message: "Chat not found" });
+  }
+
+  if (chat.messages.length >= chat.messageLimit) {
+  return res.status(400).json({ success: false, message: `Message limit of ${chat.messageLimit} reached for this chat` });
   }
 
   chat.messages.push({ role, content, timestamp: new Date() });
