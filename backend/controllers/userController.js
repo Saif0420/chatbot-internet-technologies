@@ -110,6 +110,7 @@ const signin = asyncWrapper(async (req, res) => {
     success: true,
     message: "Signed in successfully",
     data: { id: user._id, email: user.email, preferences: user.preferences, lastLogin: user.lastLogin },
+    token,
   });
 });
 
