@@ -97,9 +97,6 @@ const signin = asyncWrapper(async (req, res) => {
     return res.status(401).json({ success: false, message: "Invalid email or password" });
   }
 
-  user.lastLogin = new Date();
-  await user.save();
-
   const token = jwt.sign(
     { id: user._id, email: user.email },
     process.env.JWT_SECRET,
@@ -109,7 +106,7 @@ const signin = asyncWrapper(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Signed in successfully",
-    data: { id: user._id, email: user.email, preferences: user.preferences, lastLogin: user.lastLogin },
+    data: { id: user._id, email: user.email, preferences: user.preferences },
     token,
   });
 });
