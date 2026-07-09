@@ -163,25 +163,20 @@ const markAsRead = asyncWrapper(async (req, res) => {
   });
 });
 
-const getChatHistory = async (req, res) => {
+const getChatHistory = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
 
-  try {
-    const chat = await Chat.findOne({ userId, sessionId });
-    if (!chat) {
-      return res.status(404).json({ success: false, message: "Chat not found" });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Chat history fetched successfully",
-      data: chat.messages,
-    });
-  } catch (error) {
-    console.error("Error fetching chat history:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+  const chat = await Chat.findOne({ userId, sessionId });
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
   }
-};
+
+  res.status(200).json({
+    success: true,
+    message: "Chat history fetched successfully",
+    data: chat.messages,
+  });
+});
 
 const saveMessage = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
