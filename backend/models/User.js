@@ -20,11 +20,6 @@ const userSchema = new mongoose.Schema({
   lastLogin: {
     type: Date,
     default: null
-  },
-  profileMode: {
-    type: String,
-    enum: ["adult", "genz"],
-    default: "adult"
   }
 });
 
