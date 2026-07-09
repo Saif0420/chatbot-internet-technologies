@@ -106,7 +106,7 @@ const signin = asyncWrapper(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Signed in successfully",
-    data: { id: user._id, email: user.email, preferences: user.preferences },
+    data: { id: user._id, email: user.email, preferences: user.preferences, lastLogin: user.lastLogin },
     token,
   });
 });
@@ -289,6 +289,44 @@ const deleteAccount = asyncWrapper(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Account deleted successfully",
+  });
+});
+
+
+const updateProfileMode = asyncWrapper(async (req, res) => {
+  const { mode } = req.body;
+
+  if (!mode) {
+    return res.status(400).json({ success: false, message: "Mode is required" });
+  }
+
+  if (![ "adult", "genz"].includes(mode)) {
+    return res.status(400).json({ success: false, message: "Mode must be either adult or genz" });
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { profileMode: mode },
+    { new: true }
+  ).select("-password");
+
+  res.status(200).json({
+    success: true,
+    message: "Profile mode updated successfully",
+    data: { profileMode: user.profileMode },
+  });
+});
+
+const getProfileMode = asyncWrapper(async (req, res) => {
+  const user = await User.findById(req.user.id).select("profileMode -_id");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Profile mode fetched successfully",
+    data: { profileMode: user.profileMode },
   });
 });
 
