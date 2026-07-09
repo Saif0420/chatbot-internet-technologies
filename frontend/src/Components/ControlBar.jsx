@@ -1,5 +1,5 @@
 import diagnosticLogo from '../assets/diagnostic-advisor-logo.png'
-export default function ControlBar({ onClear, onExportJson }) {
+export default function ControlBar({ onClear, onExportJson, onLoginClick, user, onLogout }) {
   return (
     <header className="control-bar">
       <div className="control-bar__identity">
@@ -22,6 +22,25 @@ export default function ControlBar({ onClear, onExportJson }) {
       </div>
 
       <nav className="control-bar__actions" aria-label="Chat actions">
+        {user ? (
+          <button
+            className="control-bar__btn"
+            onClick={onLogout}
+            title="Logout"
+            aria-label="Logout"
+          >
+            Logout ({user.email})
+          </button>
+        ) : (
+          <button
+            className="control-bar__btn"
+            onClick={onLoginClick}
+            title="Login / Sign Up"
+            aria-label="Login / Sign Up"
+          >
+            Login / Sign Up
+          </button>
+        )}
         <button
           className="control-bar__btn"
           onClick={onExportJson}
