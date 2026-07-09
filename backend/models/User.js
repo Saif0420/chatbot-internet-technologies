@@ -16,6 +16,10 @@ const userSchema = new mongoose.Schema({
   preferences: {
     type: Object,
     default: {}
+  },
+  lastLogin: {
+    type: Date,
+    default: null
   }
 });
 
