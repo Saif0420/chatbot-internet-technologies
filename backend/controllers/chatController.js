@@ -1,8 +1,9 @@
 const Chat = require("../models/Chat");
+const asyncWrapper = require("../utils/asyncWrapper");
 
-const createChat = async (req, res) => {
+const createChat = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
-  const { title } = req.body;
+  const title = req.body?.title || "New Chat";
 
   const existingChat = await Chat.findOne({ sessionId });
   if (existingChat) {
@@ -12,7 +13,7 @@ const createChat = async (req, res) => {
   const chat = await Chat.create({
     userId,
     sessionId,
-    title: title || "New Chat",
+    title,
   });
 
   res.status(201).json({
@@ -20,9 +21,9 @@ const createChat = async (req, res) => {
     message: "Chat created successfully",
     data: chat,
   });
-};
+});
 
-const getAllChats = async (req, res) => {
+const getAllChats = asyncWrapper(async (req, res) => {
   const { userId } = req.params;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
@@ -65,9 +66,9 @@ const getAllChats = async (req, res) => {
       pages: Math.ceil(total / limit),
     },
   });
-};
+});
 
-const getSingleChat = async (req, res) => {
+const getSingleChat = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
 
   const chat = await Chat.findOne({ userId, sessionId });
@@ -80,9 +81,9 @@ const getSingleChat = async (req, res) => {
     message: "Chat fetched successfully",
     data: chat,
   });
-};
+});
 
-const renameChat = async (req, res) => {
+const renameChat = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
   const { title } = req.body;
 
@@ -105,9 +106,9 @@ const renameChat = async (req, res) => {
     message: "Chat renamed successfully",
     data: chat,
   });
-};
+});
 
-const pinChat = async (req, res) => {
+const pinChat = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
 
   const chat = await Chat.findOne({ userId, sessionId });
@@ -123,9 +124,9 @@ const pinChat = async (req, res) => {
     message: chat.isPinned ? "Chat pinned successfully" : "Chat unpinned successfully",
     data: chat,
   });
-};
+});
 
-const searchChats = async (req, res) => {
+const searchChats = asyncWrapper(async (req, res) => {
   const { userId } = req.params;
   const { query } = req.query;
 
@@ -143,9 +144,9 @@ const searchChats = async (req, res) => {
     message: "Chats fetched successfully",
     data: chats,
   });
-};
+});
 
-const markAsRead = async (req, res) => {
+const markAsRead = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
 
   const chat = await Chat.findOne({ userId, sessionId });
@@ -160,29 +161,24 @@ const markAsRead = async (req, res) => {
     success: true,
     message: "Messages marked as read successfully",
   });
-};
+});
 
-const getChatHistory = async (req, res) => {
+const getChatHistory = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
 
-  try {
-    const chat = await Chat.findOne({ userId, sessionId });
-    if (!chat) {
-      return res.status(404).json({ success: false, message: "Chat not found" });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Chat history fetched successfully",
-      data: chat.messages,
-    });
-  } catch (error) {
-    console.error("Error fetching chat history:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+  const chat = await Chat.findOne({ userId, sessionId });
+  if (!chat) {
+    return res.status(404).json({ success: false, message: "Chat not found" });
   }
-};
 
-const saveMessage = async (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Chat history fetched successfully",
+    data: chat.messages,
+  });
+});
+
+const saveMessage = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
   const { role, content } = req.body;
 
@@ -199,6 +195,10 @@ const saveMessage = async (req, res) => {
     return res.status(404).json({ success: false, message: "Chat not found" });
   }
 
+  if (chat.messages.length >= chat.messageLimit) {
+    return res.status(400).json({ success: false, message: `Message limit of ${chat.messageLimit} reached for this chat` });
+  }
+
   chat.messages.push({ role, content, timestamp: new Date() });
   await chat.save();
 
@@ -207,7 +207,7 @@ const saveMessage = async (req, res) => {
     message: "Message saved successfully",
     data: chat.messages[chat.messages.length - 1],
   });
-};
+});
 
 const exportChatHistory = async (req, res) => {
   const { userId, sessionId } = req.params;
@@ -235,7 +235,7 @@ const exportChatHistory = async (req, res) => {
 };
 
 
-const deleteChat = async (req, res) => {
+const deleteChat = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
 
   const chat = await Chat.findOneAndDelete({ userId, sessionId });
@@ -247,9 +247,9 @@ const deleteChat = async (req, res) => {
     success: true,
     message: "Chat deleted successfully",
   });
-};
+});
 
-const clearMessages = async (req, res) => {
+const clearMessages = asyncWrapper(async (req, res) => {
   const { userId, sessionId } = req.params;
 
   const chat = await Chat.findOne({ userId, sessionId });
@@ -264,7 +264,7 @@ const clearMessages = async (req, res) => {
     success: true,
     message: "Chat messages cleared successfully",
   });
-};
+});
 
 module.exports = {
   createChat,

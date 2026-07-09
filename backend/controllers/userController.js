@@ -1,11 +1,12 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const asyncWrapper = require("../utils/asyncWrapper");
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const isStrongPassword = (password) => password.length >= 8 && /\d/.test(password);
 
-const getUsers = (req, res) => {
+const getUsers = asyncWrapper((req, res) => {
   res.status(200).json({
     success: true,
     message: "Users fetched successfully",
@@ -20,9 +21,9 @@ const getUsers = (req, res) => {
       },
     ],
   });
-};
+});
 
-const getMe = async (req, res) => {
+const getMe = asyncWrapper(async (req, res) => {
   const user = await User.findById(req.user.id).select("-password");
   if (!user) {
     return res.status(404).json({ success: false, message: "User not found" });
@@ -33,9 +34,9 @@ const getMe = async (req, res) => {
     message: "User fetched successfully",
     data: user,
   });
-};
+});
 
-const signup = async (req, res) => {
+const signup = asyncWrapper(async (req, res) => {
 console.log("Here")
  const { email, password } = req.body;
 
@@ -73,9 +74,9 @@ console.log("Here")
     data: { id: newUser._id, email: newUser.email, preferences: newUser.preferences },
     token,
   });
-};
+});
 
-const signin = async (req, res) => {
+const signin = asyncWrapper(async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -96,6 +97,9 @@ const signin = async (req, res) => {
     return res.status(401).json({ success: false, message: "Invalid email or password" });
   }
 
+  user.lastLogin = new Date();
+  await user.save();
+
   const token = jwt.sign(
     { id: user._id, email: user.email },
     process.env.JWT_SECRET,
@@ -105,16 +109,16 @@ const signin = async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Signed in successfully",
-    data: { id: user._id, email: user.email, preferences: user.preferences },
+    data: { id: user._id, email: user.email, preferences: user.preferences, lastLogin: user.lastLogin },
     token,
   });
-};
+});
 
-const signout = (req, res) => {
+const signout = asyncWrapper((req, res) => {
   res.status(200).json({ success: true, message: "Signed out successfully" });
-};
+});
 
-const getPreferences = async (req, res) => {
+const getPreferences = asyncWrapper(async (req, res) => {
   const user = await User.findById(req.user.id).select("preferences");
   if (!user) {
     return res.status(404).json({ success: false, message: "User not found" });
@@ -125,9 +129,9 @@ const getPreferences = async (req, res) => {
     message: "Preferences fetched successfully",
     data: user.preferences,
   });
-};
+});
 
-const updatePreferences = async (req, res) => {
+const updatePreferences = asyncWrapper(async (req, res) => {
   let { preferences } = req.body;
 
   if (typeof preferences === "string") {
@@ -153,9 +157,9 @@ const updatePreferences = async (req, res) => {
     message: "Preferences updated successfully",
     data: user.preferences,
   });
-};
+});
 
-const resetPreferences = async (req, res) => {
+const resetPreferences = asyncWrapper(async (req, res) => {
   const user = await User.findByIdAndUpdate(
     req.user.id,
     { preferences: {} },
@@ -167,9 +171,9 @@ const resetPreferences = async (req, res) => {
     message: "Preferences reset successfully",
     data: user.preferences,
   });
-};
+});
 
-const getProfile = async (req, res) => {
+const getProfile = asyncWrapper(async (req, res) => {
   const user = await User.findById(req.user.id).select("-password");
   if (!user) {
     return res.status(404).json({ success: false, message: "User not found" });
@@ -180,9 +184,9 @@ const getProfile = async (req, res) => {
     message: "Profile fetched successfully",
     data: user,
   });
-};
+});
 
-const updateEmail = async (req, res) => {
+const updateEmail = asyncWrapper(async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -216,9 +220,9 @@ const updateEmail = async (req, res) => {
     message: "Email updated successfully",
     data: { id: user._id, email: user.email },
   });
-};
+});
 
-const updatePassword = async (req, res) => {
+const updatePassword = asyncWrapper(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
 
   if (!currentPassword || !newPassword) {
@@ -251,9 +255,9 @@ const updatePassword = async (req, res) => {
     success: true,
     message: "Password updated successfully",
   });
-};
+});
 
-const getUserById = async (req, res) => {
+const getUserById = asyncWrapper(async (req, res) => {
   const user = await User.findById(req.params.id).select("-password");
   if (!user) {
     return res.status(404).json({ success: false, message: "User not found" });
@@ -264,9 +268,9 @@ const getUserById = async (req, res) => {
     message: "User fetched successfully",
     data: user,
   });
-};
+});
 
-const deleteAccount = async (req, res) => {
+const deleteAccount = asyncWrapper(async (req, res) => {
   const { password } = req.body;
 
   if (!password) {
@@ -289,7 +293,45 @@ const deleteAccount = async (req, res) => {
     success: true,
     message: "Account deleted successfully",
   });
-};
+});
+
+const updateProfileMode = asyncWrapper(async (req, res) => {
+  const { mode } = req.body;
+
+  if (!mode) {
+    return res.status(400).json({ success: false, message: "Mode is required" });
+  }
+
+  if (!["adult", "genz"].includes(mode)) {
+    return res.status(400).json({ success: false, message: "Mode must be either adult or genz" });
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { profileMode: mode },
+    { new: true }
+  ).select("-password");
+
+  res.status(200).json({
+    success: true,
+    message: "Profile mode updated successfully",
+    data: { profileMode: user.profileMode },
+  });
+});
+
+const getProfileMode = asyncWrapper(async (req, res) => {
+
+  const user = await User.findById(req.user.id).select("profileMode -_id");
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Profile mode fetched successfully",
+    data: { profileMode: user.profileMode },
+  });
+});
 
 module.exports = {
   getUsers,
@@ -305,4 +347,6 @@ module.exports = {
   updatePassword,
   getUserById,
   deleteAccount,
+  updateProfileMode,
+  getProfileMode,
 };
