@@ -12,6 +12,8 @@ const chatRoutes = require("./routes/chatRoutes");
 const settingsRoutes = require("./routes/settingsRoutes");
 const cors = require("cors");
 const { notFound, errorHandler } = require("./middleware/error");
+const sanitizeInput = require("./middleware/sanitize");
+const logger = require("./middleware/logger");
 
 app.use(cors());
 app.use(express.json());
@@ -33,13 +35,20 @@ app.get("/", (req, res) => {
 app.use("/api/users", userRoutes);
 app.use("/api/chats", chatRoutes);
 app.use("/api/settings", settingsRoutes);
+
 app.use(notFound);
 app.use(errorHandler);
+
+app.use(logger);
+app.use(sanitizeInput);
+
+
 const PORT = 5000;
 
 server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
+
 
 
 
