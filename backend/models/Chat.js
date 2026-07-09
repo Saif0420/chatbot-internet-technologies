@@ -23,6 +23,10 @@ const chatSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+    messageLimit: {
+    type: Number,
+    default: 100
+    },
     messages: [
       {
         role: {
